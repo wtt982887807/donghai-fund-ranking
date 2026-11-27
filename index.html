@@ -265,7 +265,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         if(spec.kind==='performance') for(const [period,column] of [[5,'H'],[3,'I']]) {
           const c=cell(row,column,doc), rating=record.ratings?.[period];
           if(rating!==undefined&&rating!==null&&clean(rating)!==''&&clean(rating)!=='--')setText(doc,c,rating);
-          else if(!previous)erase(c);
+          else if(!previous || !clean(read(cell(origin,column),strings)).trim())setText(doc,c,'--');
         }
       }
       rows.push(row);
@@ -390,10 +390,10 @@ window.DonghaiEmbedded = (() => {
     const sourceRating = row.ratings && row.ratings[period];
     if (sourceRating !== undefined && sourceRating !== null && String(sourceRating).trim() && String(sourceRating).trim() !== '--') return String(sourceRating);
     const templateRow = state.meta && state.meta.performance && state.meta.performance.find(item => String(item.code) === String(row.code));
-    if (!templateRow) return '—';
+    if (!templateRow) return '--';
     const ratings = templateRow.ratings || {};
     const original = ratings[period] ?? templateRow[period === 5 ? 'rating5' : 'rating3'] ?? templateRow[period === 5 ? 'rating5y' : 'rating3y'];
-    return original === undefined || original === null || original === '' ? '—' : String(original);
+    return original === undefined || original === null || !String(original).trim() ? '--' : String(original);
   }
   function renderTable() {
     const table = $('#ranking-table'), head = table.tHead, body = table.tBodies[0];
